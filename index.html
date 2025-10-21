@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ITスキル×学習戦略 診断</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Helvetica Neue", Arial, sans-serif;
+      --brand-primary: #fc7400;
+      --brand-secondary: #ff9240;
+      --brand-accent: #ffe0c2;
+      --brand-muted: #fff6eb;
+      --text-main: #243040;
+      --text-muted: #5f6b7a;
+      --card-bg: #ffffff;
+      --card-shadow: rgba(36, 48, 64, 0.09);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(255, 191, 129, 0.15), transparent 55%),
+        radial-gradient(circle at 90% 0%, rgba(252, 116, 0, 0.14), transparent 60%),
+        linear-gradient(180deg, #fff9f3 0%, #ffffff 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 5% 40%, rgba(255, 215, 180, 0.18), transparent 60%),
+        radial-gradient(circle at 95% 70%, rgba(255, 152, 70, 0.16), transparent 60%);
+      z-index: -1;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(252, 116, 0, 0.12), rgba(255, 193, 110, 0.15));
+      border: 1px solid rgba(252, 116, 0, 0.15);
+      padding: 2.5rem clamp(1.2rem, 3vw, 3rem);
+      margin-bottom: 2.5rem;
+      text-align: center;
+      box-shadow: 0 22px 60px rgba(252, 116, 0, 0.16);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      right: -120px;
+      top: -140px;
+      background: radial-gradient(circle, rgba(252, 116, 0, 0.22) 0%, transparent 65%);
+      z-index: 0;
+      filter: blur(8px);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      left: -120px;
+      bottom: -140px;
+      background: radial-gradient(circle, rgba(255, 193, 110, 0.22) 0%, transparent 70%);
+      z-index: 0;
+      filter: blur(14px);
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .4rem .85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--brand-primary);
+      font-weight: 600;
+      font-size: .85rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 1.1rem 0 .75rem;
+      font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+      line-height: 1.3;
+    }
+
+    .hero-lead {
+      margin: 0 auto 1.6rem;
+      max-width: 600px;
+      color: rgba(36, 48, 64, 0.9);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .hero-tags {
+      display: inline-flex;
+      gap: .65rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hero-tag {
+      padding: .45rem .9rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-muted);
+      font-size: .85rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 193, 110, 0.35);
+      box-shadow: 0 8px 22px rgba(36, 48, 64, 0.08);
+    }
+
+    form {
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 28px 55px var(--card-shadow);
+      padding: clamp(1.8rem, 3vw, 2.5rem);
+      border: 1px solid rgba(252, 116, 0, 0.1);
+      backdrop-filter: blur(4px);
+    }
+
+    .question {
+      border-bottom: 1px solid rgba(255, 186, 129, 0.6);
+      padding: 1.5rem 0;
+    }
+
+    .question:last-of-type { border-bottom: none; padding-bottom: 0; }
+
+    fieldset { border: none; padding: 0; margin: 0; }
+
+    legend {
+      font-weight: 700;
+      margin-bottom: .85rem;
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .options {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    label {
+      display: inline-flex;
+      gap: .6rem;
+      align-items: center;
+      padding: .65rem 1rem;
+      border-radius: 12px;
+      background: var(--brand-muted);
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease, border .2s ease;
+      border: 1px solid transparent;
+      font-size: .95rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input[type="radio"] {
+      accent-color: var(--brand-primary);
+      width: 1rem;
+      height: 1rem;
+    }
+
+    label:hover {
+      background: rgba(252, 116, 0, 0.12);
+      transform: translateY(-1px);
+    }
+
+    label input:checked + span {
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    label:has(input:checked) {
+      background: rgba(252, 116, 0, 0.14);
+      border: 1px solid rgba(252, 116, 0, 0.35);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(252, 116, 0, 0.18);
+    }
+
+    button {
+      margin-top: 1.8rem;
+      width: 100%;
+      padding: 1.05rem;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--brand-primary), #ffb169);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 45px rgba(252, 116, 0, 0.35);
+    }
+
+    button:active { transform: translateY(-1px); }
+
+    .results {
+      margin-top: 2.5rem;
+      padding: clamp(1.8rem, 3vw, 2.4rem);
+      border-radius: 20px;
+      background: var(--card-bg);
+      box-shadow: 0 28px 55px var(--card-shadow);
+      border: 1px solid rgba(252, 116, 0, 0.18);
+      display: none;
+    }
+
+    .result-title {
+      font-size: 1.2rem;
+      margin-bottom: 1.1rem;
+      font-weight: 800;
+      color: var(--brand-primary);
+      letter-spacing: .08em;
+      text-align: center;
+    }
+
+    .result-highlight {
+      margin: 0 0 1rem;
+      color: var(--text-main);
+      font-size: 1.02rem;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .result-visual {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 0 0 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .illustration-card {
+      width: 180px;
+      height: 120px;
+      border-radius: 20px;
+      padding: .75rem;
+      box-shadow: 0 18px 38px rgba(252, 116, 0, 0.16);
+      border: 1px solid rgba(252, 116, 0, 0.22);
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .illustration-card svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .result-start {
+      margin: 0 auto 1.6rem;
+      padding: 1.1rem 1.4rem;
+      border-radius: 16px;
+      border: 1px solid rgba(252, 116, 0, 0.3);
+      background: rgba(252, 116, 0, 0.12);
+      font-size: 1rem;
+      line-height: 1.7;
+      font-weight: 600;
+      color: var(--brand-primary);
+      max-width: 640px;
+      text-align: center;
+    }
+
+    .result-start strong {
+      display: block;
+      font-size: .9rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+      color: rgba(36, 48, 64, 0.75);
+    }
+
+    .result-start span {
+      display: block;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .result-section { margin-bottom: 1.6rem; }
+
+    .result-section h3 {
+      margin: 0 0 .75rem;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      position: relative;
+    }
+
+    .result-section h3::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -.35rem;
+      width: 48px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .score-breakdown {
+      margin-top: 1.7rem;
+      background: rgba(252, 116, 0, 0.08);
+      border-radius: 14px;
+      padding: 1.4rem;
+      font-size: .95rem;
+      border: 1px solid rgba(252, 116, 0, 0.18);
+    }
+
+    .score-title {
+      font-weight: 700;
+      margin: 0 0 .9rem;
+      color: var(--brand-primary);
+      text-align: center;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      padding: .45rem 0;
+      border-bottom: 1px dashed rgba(255, 186, 129, 0.6);
+      color: var(--text-muted);
+    }
+
+    .score-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+
+    footer {
+      margin-top: 3.5rem;
+      text-align: center;
+      font-size: .85rem;
+      color: #9aa6b6;
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        margin-bottom: 2rem;
+        padding: 2.1rem 1.2rem 2.4rem;
+      }
+
+      .hero-tag { font-size: .8rem; }
+
+      .options { flex-direction: column; }
+
+      label { width: 100%; justify-content: flex-start; }
+
+      .illustration-card { width: 160px; height: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="hero-content">
+        <p class="hero-badge">未経験でもOK</p>
+        <h1>ITスキル×学習戦略 診断</h1>
+        <p class="hero-lead">15の質問に答えるだけで、あなたの強みと興味にフィットした「学習スタート分野」が見つかります。最初の一歩に迷ったら、この診断を活用してください。</p>
+        <div class="hero-tags">
+          <span class="hero-tag"># プログラミング未経験歓迎</span>
+          <span class="hero-tag"># 学習ロードマップ提案</span>
+          <span class="hero-tag"># 3分で診断完了</span>
+        </div>
+      </div>
+    </header>
+
+    <form id="diagnosis-form">
+      <div id="question-container"></div>
+      <button type="submit">診断する</button>
+    </form>
+
+    <section id="results" class="results">
+      <div class="result-title" id="result-title"></div>
+      <div class="result-visual" id="result-visual" aria-hidden="true"></div>
+      <p class="result-highlight" id="result-trait"></p>
+      <div class="result-start" id="result-start"></div>
+
+      <div class="result-section">
+        <h3>身につくスキル</h3>
+        <ul id="result-skills"></ul>
+      </div>
+
+      <div class="result-section">
+        <h3>RUNTEQで学べるカリキュラム</h3>
+        <ul id="result-curriculum"></ul>
+      </div>
+
+      <div class="score-breakdown" id="score-breakdown"></div>
+    </section>
+
+    <footer>© RUNTEQ</footer>
+  </main>
+
+  <script>
+    const domainDetails = {
+      frontend: {
+        label: "フロントエンド",
+        trait: "見た目や体験を磨くことで人を喜ばせたいタイプ。",
+        startSubjects: ["HTML/CSS", "JavaScript"],
+        startReason: "見た目を整えてから動きを足す順番なら、何をしているかイメージしやすく安心して続けられます。",
+        ability: "自分でWebページや動く画面を作れる！",
+        curriculum: "HTML/CSS・JavaScript・React"
+      },
+      backend: {
+        label: "バックエンド",
+        trait: "仕組みを理解して筋道立てて考えるのが得意な論理派。",
+        startSubjects: ["プログラミング基礎", "データベース"],
+        startReason: "プログラミングの基本から始めてデータベースへ進むと、仕組みが少しずつつながって理解できます。",
+        ability: "Webアプリの裏側の機能をつくれる！",
+        curriculum: "Ruby on Rails、PHP/Laravel、Python/Django、データベース、データモデリング"
+      },
+      infra: {
+        label: "インフラ・運用",
+        trait: "環境を整えてチームを支えるのが好きな縁の下の力持ち。",
+        startSubjects: ["Webの仕組み", "セキュリティ・インフラ/クラウド"],
+        startReason: "Webの土台と守り方を一緒に学ぶと、環境づくりの全体像が掴みやすくなります。",
+        ability: "プログラムが動く環境を整え、プロダクトを安全に・壊れにくく届けられるようになる！",
+        curriculum: "インターネット/Webの仕組み、Linux/コマンドライン、クラウドインフラ基礎、Webセキュリティ基礎"
+      },
+      data: {
+        label: "データ分析／AI",
+        trait: "数字を読み解き、根拠を持って課題に向き合える分析派。",
+        startSubjects: ["SQL", "AIアプリの仕組み・機械学習・データ分析"],
+        startReason: "SQLでデータの扱い方を覚えてから分析やAIに進むと、結果が数値で返ってきて反復が楽しくなります。",
+        ability: "データから答えを導き出せる！",
+        curriculum: "SQL、LangChain/LLMによるRAGアプリ開発、機械学習入門、高度なデータ分析"
+      },
+      maker: {
+        label: "総合力／ものづくり",
+        trait: "アイデアを形にして人に届けたい、ものづくり大好きタイプ。",
+        startSubjects: ["小さなWebアプリ制作"],
+        startReason: "小さなアプリづくりから始めるとゴールが分かりやすく、達成感を重ねながら進められます。",
+        ability: "Webサービスの企画〜リリースまでの流れを推進できる！",
+        curriculum: "プログラミング基礎（RUNTEQのカリキュラムはアプリを作成しながら学習を進めていきます）、アプリ開発完全ガイド"
+      }
+    };
+
+    const combinationDetails = {
+      "backend+data": {
+        trait: "ロジックを追うのが得意で、データで裏付けを取るのも好きな深掘りタイプ。",
+        subjects: ["プログラミング基礎", "SQL"],
+        startReason: "コードで仕組みを作りながらSQLでデータを見る流れがつながるので、理解が確実に積み上がります。"
+      },
+      "backend+frontend": {
+        trait: "表の体験と裏側の仕組みの両方を整えたい、全体設計が得意なバランス型。",
+        subjects: ["プログラミング基礎", "HTML/CSS"],
+        startReason: "HTML/CSSで見える部分を作りつつ基礎プログラミングを学ぶと、全体がどう繋がるか掴みやすいです。"
+      },
+      "backend+infra": {
+        trait: "堅実に仕組みを組み立てつつ、動作環境の最適化にも目が向く職人肌。",
+        subjects: ["プログラミング基礎", "Webの仕組み"],
+        startReason: "プログラムの基本とWebの土台をセットで学ぶと、動かす環境まで見通せます。"
+      },
+      "backend+maker": {
+        trait: "裏側の仕組みを固めながら、サービス全体を形にしたいと考えるビルダー。",
+        subjects: ["プログラミング基礎", "小さなWebアプリ制作"],
+        startReason: "基礎を押さえてから小さなアプリを作ることで、自分のアイデアを動く形にしやすくなります。"
+      },
+      "data+frontend": {
+        trait: "見た目を作るのが楽しく、数字で答えを出すのもワクワクする人。",
+        subjects: ["HTML/CSS", "SQL"],
+        startReason: "画面で試したことをSQLですぐ確かめられるので、手応えを感じながら進められます。"
+      },
+      "data+infra": {
+        trait: "環境を整えるのが好きで、数値で状況を把握するのも得意なサポートタイプ。",
+        subjects: ["Webの仕組み", "SQL"],
+        startReason: "Webの仕組みとSQLを並行すると、環境の状態を数字で確かめながら改善できます。"
+      },
+      "data+maker": {
+        trait: "データで仮説を立てつつ、サービス全体を形にしたい探究心旺盛タイプ。",
+        subjects: ["SQL", "小さなWebアプリ制作"],
+        startReason: "SQLで根拠を作ってからアプリに落とし込むと、企画が説得力を持って形になります。"
+      },
+      "frontend+infra": {
+        trait: "体験づくりだけでなく、快適に動く環境にもこだわりたいタイプ。",
+        subjects: ["HTML/CSS", "Webの仕組み"],
+        startReason: "HTML/CSSで作ったものをWebの仕組みで支える学び方なら、表示の速さや安全性まで意識できます。"
+      },
+      "frontend+maker": {
+        trait: "アイデアを表現するのが好きで、つくったものを見せるのが楽しみなタイプ。",
+        subjects: ["HTML/CSS", "小さなWebアプリ制作"],
+        startReason: "画面づくりとアプリ制作をつなげると、完成形を想像しやすくモチベーションが続きます。"
+      },
+      "infra+maker": {
+        trait: "裏方として支えつつ、アイデア実現にも関わりたいハイブリッド。",
+        subjects: ["Webの仕組み", "小さなWebアプリ制作"],
+        startReason: "Webの仕組みを理解してからアプリを作ると、安定したサービスづくりの流れが掴めます。"
+      }
+    };
+
+    const illustrations = {
+      frontend: `
+        <svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="20" width="132" height="84" rx="18" fill="#fff4e8" />
+          <rect x="26" y="34" width="108" height="58" rx="12" fill="#ffffff" stroke="#ffc58f" stroke-width="2" />
+          <rect x="36" y="46" width="36" height="12" rx="6" fill="#ff9c49" />
+          <rect x="76" y="46" width="48" height="12" rx="6" fill="#ffe0c2" />
+          <rect x="36" y="64" width="88" height="16" rx="8" fill="#fff1df" />
+          <circle cx="46" cy="72" r="5" fill="#ff9240" />
+          <circle cx="62" cy="72" r="5" fill="#ffc58f" />
+          <circle cx="78" cy="72" r="5" fill="#ffe0c2" />
+        </svg>`,
+      backend: `
+        <svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="24" width="120" height="72" rx="16" fill="#fff1df" />
+          <rect x="32" y="36" width="96" height="48" rx="10" fill="#ffffff" stroke="#ffc58f" stroke-width="2" />
+          <rect x="40" y="46" width="80" height="10" rx="5" fill="#ffe9d3" />
+          <rect x="40" y="62" width="52" height="10" rx="5" fill="#ff9c49" />
+          <circle cx="110" cy="67" r="14" fill="#ffffff" stroke="#ff9240" stroke-width="3" />
+          <path d="M110 57 L110 77 M100 67 L120 67" stroke="#ff9240" stroke-width="3" stroke-linecap="round" />
+        </svg>`,
+      infra: `
+        <svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="22" y="30" width="116" height="60" rx="18" fill="#fff4e8" />
+          <rect x="30" y="40" width="100" height="40" rx="12" fill="#ffffff" stroke="#ffc58f" stroke-width="2" />
+          <rect x="42" y="50" width="32" height="20" rx="6" fill="#ffe9d3" />
+          <rect x="86" y="50" width="32" height="20" rx="6" fill="#ff9c49" />
+          <path d="M74 60 H86" stroke="#ff9240" stroke-width="3" stroke-linecap="round" />
+          <circle cx="122" cy="86" r="10" fill="#fff1df" stroke="#ff9240" stroke-width="2" />
+          <path d="M122 82 L125 90 L119 90 Z" fill="#ff9240" />
+        </svg>`,
+      data: `
+        <svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="28" width="120" height="64" rx="18" fill="#fff2e6" />
+          <rect x="30" y="40" width="100" height="40" rx="12" fill="#ffffff" stroke="#ffc58f" stroke-width="2" />
+          <polyline points="38,70 56,56 78,64 96,48 120,60" fill="none" stroke="#ff9240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="56" cy="56" r="5" fill="#ff9240" />
+          <circle cx="78" cy="64" r="5" fill="#ff9240" />
+          <circle cx="96" cy="48" r="5" fill="#ff9240" />
+          <rect x="38" y="48" width="8" height="22" rx="3" fill="#ffe0c2" />
+          <rect x="50" y="54" width="8" height="16" rx="3" fill="#ffcf9f" />
+          <rect x="62" y="60" width="8" height="10" rx="3" fill="#ffe9d3" />
+        </svg>`,
+      maker: `
+        <svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="26" width="124" height="68" rx="20" fill="#fff4e8" />
+          <rect x="30" y="38" width="100" height="44" rx="14" fill="#ffffff" stroke="#ffc58f" stroke-width="2" />
+          <path d="M52 74 C52 62 72 60 80 46 C88 60 108 62 108 74" fill="#ffe9d3" />
+          <circle cx="80" cy="54" r="14" fill="#ff9c49" />
+          <rect x="44" y="44" width="12" height="12" rx="4" fill="#fff1df" />
+          <rect x="104" y="48" width="12" height="16" rx="4" fill="#fff1df" />
+          <circle cx="62" cy="82" r="6" fill="#ff9240" />
+          <circle cx="98" cy="82" r="6" fill="#ff9240" />
+        </svg>`
+    };
+
+    const questionBank = [
+      { text: "デザインや見た目を工夫するのが好きだ", domain: "frontend" },
+      { text: "自分で作った画面やページが動くとワクワクする", domain: "frontend" },
+      { text: "使う人にとってわかりやすく、操作しやすい方法を考えるのが好き", domain: "frontend" },
+      { text: "サービスやアプリの「裏側」がどう動いているか気になる", domain: "backend" },
+      { text: "ルールや仕組みを理解して説明するのが好きだ", domain: "backend" },
+      { text: "データがどう処理されているかを考えるのが面白い", domain: "backend" },
+      { text: "面倒な作業を効率化するのが好きだ", domain: "infra" },
+      { text: "チーム全体の仕事をスムーズにする仕組みに惹かれる", domain: "infra" },
+      { text: "パソコンやネットワークの設定をいじるのが楽しい", domain: "infra" },
+      { text: "数字やグラフを見るのが好きだ", domain: "data" },
+      { text: "パズルや論理クイズを解くのが得意だ", domain: "data" },
+      { text: "データから「なぜこうなったか」を考えるのが楽しい", domain: "data" },
+      { text: "自分のアイデアを形にするのが楽しい", domain: "maker" },
+      { text: "最後まで仕上げて「完成！」する瞬間が好きだ", domain: "maker" },
+      { text: "ゼロから企画して人に見せたいと思う", domain: "maker" }
+    ];
+
+    const responseLabels = [
+      { score: 0, label: "当てはまらない" },
+      { score: 1, label: "少し当てはまる" },
+      { score: 2, label: "すごく当てはまる" }
+    ];
+
+    const questionContainer = document.getElementById("question-container");
+    const form = document.getElementById("diagnosis-form");
+    const resultsSection = document.getElementById("results");
+    const resultTitle = document.getElementById("result-title");
+    const resultVisual = document.getElementById("result-visual");
+    const resultTrait = document.getElementById("result-trait");
+    const resultStart = document.getElementById("result-start");
+    const resultSkills = document.getElementById("result-skills");
+    const resultCurriculum = document.getElementById("result-curriculum");
+    const scoreBreakdown = document.getElementById("score-breakdown");
+
+    let currentQuestions = [];
+
+    const shuffleQuestions = () => {
+      const shuffled = [...questionBank];
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    };
+
+    const renderQuestions = () => {
+      questionContainer.innerHTML = currentQuestions.map((question, index) => {
+        const radios = responseLabels.map(option => `
+          <label>
+            <input type="radio" name="q${index}" value="${option.score}" required>
+            <span>${option.score}：${option.label}</span>
+          </label>
+        `).join("");
+        return `
+          <div class="question">
+            <fieldset>
+              <legend>Q${index + 1}. ${question.text}</legend>
+              <div class="options">${radios}</div>
+            </fieldset>
+          </div>
+        `;
+      }).join("");
+    };
+
+    const calculateScores = (formData) => {
+      const totals = { frontend: 0, backend: 0, infra: 0, data: 0, maker: 0 };
+      currentQuestions.forEach((question, index) => {
+        const value = Number(formData.get(`q${index}`) || 0);
+        totals[question.domain] += value;
+      });
+      return totals;
+    };
+
+    const buildSubjectsText = (subjects) => subjects.map(subject => `「${subject}」`).join(" → ");
+
+    const buildKey = (keys) => [...keys].sort().join("+");
+
+    const createRecommendation = (selectedKeys) => {
+      if (selectedKeys.length === 1) {
+        const key = selectedKeys[0];
+        const domain = domainDetails[key];
+        return {
+          keys: selectedKeys,
+          title: `あなたは ${domain.label} のスキルがおすすめ！`,
+          trait: `特徴：${domain.trait}`,
+          start: { subjects: domain.startSubjects, reason: domain.startReason },
+          skills: [{ label: domain.label, text: domain.ability }],
+          curriculum: [{ label: domain.label, text: domain.curriculum }]
+        };
+      }
+
+      const [primaryKey, secondaryKey] = selectedKeys;
+      const key = buildKey(selectedKeys);
+      const combo = combinationDetails[key];
+      const primaryDomain = domainDetails[primaryKey];
+      const secondaryDomain = domainDetails[secondaryKey];
+
+      if (!combo) {
+        const fallbackSubjects = [
+          primaryDomain.startSubjects[0],
+          secondaryDomain.startSubjects[0]
+        ].filter(Boolean);
+
+        return {
+          keys: selectedKeys,
+          title: `あなたは ${primaryDomain.label} × ${secondaryDomain.label} のスキルがおすすめ！`,
+          trait: "特徴：バランスよく複数分野に関心が向いています。",
+          start: {
+            subjects: fallbackSubjects,
+            reason: "興味が高い2分野の科目から始めると、モチベーションを保ちながら学習を続けやすいです。"
+          },
+          skills: [
+            { label: primaryDomain.label, text: primaryDomain.ability },
+            { label: secondaryDomain.label, text: secondaryDomain.ability }
+          ],
+          curriculum: [
+            { label: primaryDomain.label, text: primaryDomain.curriculum },
+            { label: secondaryDomain.label, text: secondaryDomain.curriculum }
+          ]
+        };
+      }
+
+      return {
+        keys: selectedKeys,
+        title: `あなたは ${primaryDomain.label} × ${secondaryDomain.label} のスキルがおすすめ！`,
+        trait: `特徴：${combo.trait}`,
+        start: { subjects: combo.subjects, reason: combo.startReason },
+        skills: [
+          { label: primaryDomain.label, text: primaryDomain.ability },
+          { label: secondaryDomain.label, text: secondaryDomain.ability }
+        ],
+        curriculum: [
+          { label: primaryDomain.label, text: primaryDomain.curriculum },
+          { label: secondaryDomain.label, text: secondaryDomain.curriculum }
+        ]
+      };
+    };
+
+    const renderIllustration = (keys) => {
+      resultVisual.innerHTML = keys.map(key => {
+        const art = illustrations[key];
+        if (!art) return "";
+        return `<div class="illustration-card">${art}</div>`;
+      }).join("");
+    };
+
+    const renderResults = (recommendation) => {
+      resultTitle.textContent = recommendation.title;
+      resultTrait.textContent = recommendation.trait;
+      renderIllustration(recommendation.keys);
+
+      const subjectsText = buildSubjectsText(recommendation.start.subjects);
+      resultStart.innerHTML = `
+        <strong>学習スタートのおすすめ</strong>
+        <span>${subjectsText} から始めると、${recommendation.start.reason}</span>
+      `;
+
+      resultSkills.innerHTML = recommendation.skills
+        .map(item => `<li>${item.text}（${item.label}）</li>`)
+        .join("");
+
+      resultCurriculum.innerHTML = recommendation.curriculum
+        .map(item => `<li>RUNTEQでの学習例：${item.text}（${item.label}）</li>`)
+        .join("");
+    };
+
+    const renderScoreBreakdown = (totals) => {
+      scoreBreakdown.innerHTML = `
+        <p class="score-title">あなたのスコア内訳</p>
+        ${Object.entries(totals)
+          .map(([key, value]) => `
+            <div class="score-row">
+              <span>${domainDetails[key].label}</span>
+              <span>${value} / 6</span>
+            </div>
+          `)
+          .join("")}
+      `;
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const totals = calculateScores(formData);
+
+      const sorted = Object.entries(totals)
+        .map(([key, value]) => ({ key, value }))
+        .sort((a, b) => b.value - a.value);
+
+      const validScores = sorted.filter(({ value }) => value > 0);
+      if (!validScores.length) {
+        alert("少なくとも1つは「少し当てはまる」以上を選択してください。");
+        return;
+      }
+
+      const selectedKeys = validScores.length >= 2 ? [validScores[0].key, validScores[1].key] : [validScores[0].key];
+      const recommendation = createRecommendation(selectedKeys);
+
+      renderResults(recommendation);
+      renderScoreBreakdown(totals);
+
+      resultsSection.style.display = "block";
+      resultsSection.scrollIntoView({ behavior: "smooth" });
+    });
+
+    const initializeQuestions = () => {
+      currentQuestions = shuffleQuestions();
+      renderQuestions();
+    };
+
+    initializeQuestions();
+  </script>
+</body>
+</html>
